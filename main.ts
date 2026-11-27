@@ -26,4 +26,11 @@ const written = statSync(target).size;
 if (written !== bytes.length) {
   throw new Error("short copy: wrote " + written + " of " + bytes.length);
 }
+// Verify the copy: read the written file back and compare byte-for-byte
+// against the source, so a silent write error can never pass unnoticed.
+const writtenBytes = readFileSync(target);
+if (writtenBytes.length !== bytes.length ||
+    !writtenBytes.equals(bytes)) {
+  throw new Error("copy verification failed: written file differs from source");
+}
 console.log("wrote " + target + " (" + written + " bytes)");
